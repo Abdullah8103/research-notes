@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Queueing theory notes</title>
+<meta name="claude:search" content="Personal reading notes on Performance Modeling and Design of Computer Systems: Queueing Theory in Action by Mor Harchol-Balter. A short, plain page to read, with four opening questions about system design, a small diagram of one fast machine versus n slower ones, and the reason for reading. Also: book notes, study notes.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#e8eaee);--soft:light-dark(#565d6b,#a3abb8);--line:light-dark(#d5d9e0,#303744);--blue:light-dark(#0b4f8a,#7db8ec)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Literata,Georgia,serif}
+main{max-width:680px;margin:auto;padding:clamp(36px,8vw,80px) 20px}
+h1{font-size:clamp(32px,6vw,44px);line-height:1.1;font-weight:600;margin:0 0 14px;text-wrap:balance}
+h2{font-size:22px;line-height:1.3;font-weight:600;margin:44px 0 10px}
+p{margin:0 0 14px}
+.src,figcaption,footer{color:var(--soft);font-size:15px}
+ul{margin:0;padding-left:1.2em}
+li{margin-bottom:10px}
+li::marker{color:var(--blue)}
+figure{margin:28px 0 0;padding:22px 0 16px;border-block:1px solid var(--line)}
+svg{display:block;width:100%;max-width:520px;margin:0 auto 12px;overflow:visible}
+svg text{font:16px Literata,Georgia,serif;fill:var(--ink);text-anchor:middle}
+svg .on{fill:var(--bg)}
+svg .m{fill:var(--blue)}
+svg .l{stroke:var(--soft);stroke-width:1.5;fill:none}
+figcaption{text-align:center}
+footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<main>
+<h1>Notes on queueing theory</h1>
+<p class="src">From reading <cite>Performance Modeling and Design of Computer Systems: Queueing Theory in Action</cite> by Mor Harchol-Balter</p>
+
+<h2>The questions</h2>
+<p>We have a class of problems in computer science:</p>
+<ul>
+<li>Given a choice between a single machine with speed <i>s</i>, or <i>n</i> machines with speed <i>s</i>/<i>n</i>, what do we choose?</li>
+<li>If both the arrival rate and the service rate double, does the mean response time stay the same?</li>
+<li>Should systems aim to balance load?</li>
+<li>If a scheduling policy favors one set of jobs, does it necessarily hurt other jobs?</li>
+</ul>
+
+<figure>
+<svg viewBox="0 0 400 190" role="img" aria-label="Left: jobs arrive at one large machine of speed s. Right: jobs are split between n small machines, each of speed s over n.">
+<path class="l" d="M0 85H45M38 79l7 6-7 6"/>
+<rect class="m" x="50" y="25" width="100" height="120" rx="4"/>
+<text class="on" x="100" y="91">speed s</text>
+<text x="100" y="180">One machine</text>
+<path class="l" d="M220 85H245M245 85L285 39M245 85L285 73M245 85L285 131"/>
+<rect class="m" x="290" y="25" width="100" height="28" rx="4"/>
+<rect class="m" x="290" y="59" width="100" height="28" rx="4"/>
+<rect class="m" x="290" y="117" width="100" height="28" rx="4"/>
+<text class="on" x="340" y="44">s/n</text><text class="on" x="340" y="78">s/n</text><text class="on" x="340" y="136">s/n</text>
+<text x="340" y="106">⋮</text>
+<text x="340" y="180">n machines</text>
+</svg>
+<figcaption>The first question: the total speed is the same either way.</figcaption>
+</figure>
+
+<h2>The author’s view</h2>
+<p>The author believes that system design has many “magic constants” and a lot of vibes-based design. They propose using mathematical modeling.</p>
+
+<h2>Why I’m reading it</h2>
+<p>I aim to understand queueing theory and apply it to my draft length research.</p>
+
+<footer>Credit for all the knowledge gained from this book goes to Mor Harchol-Balter.</footer>
+</main>
+</body>
+</html>
