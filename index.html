@@ -3,38 +3,58 @@
 <head>
 <meta charset="utf-8">
 <title>Queueing theory notes</title>
-<meta name="claude:search" content="Personal reading notes on Performance Modeling and Design of Computer Systems: Queueing Theory in Action by Mor Harchol-Balter. A short, plain page to read, with four opening questions about system design, a small diagram of one fast machine versus n slower ones, and the reason for reading. Also: book notes, study notes.">
+<meta name="claude:search" content="Personal reading notes on Performance Modeling and Design of Computer Systems: Queueing Theory in Action by Mor Harchol-Balter, styled like an early 2000s homepage with a blue title bar, grey bevelled boxes and a side menu. Four opening questions about system design, a small diagram of one fast machine versus n slower ones, and the reason for reading. Also: book notes, study notes, retro web page.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:wght@400;600&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#e8eaee);--soft:light-dark(#565d6b,#a3abb8);--line:light-dark(#d5d9e0,#303744);--blue:light-dark(#0b4f8a,#7db8ec)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Literata,Georgia,serif}
-main{max-width:680px;margin:auto;padding:clamp(36px,8vw,80px) 20px}
-h1{font-size:clamp(32px,6vw,44px);line-height:1.1;font-weight:600;margin:0 0 14px;text-wrap:balance}
-h2{font-size:22px;line-height:1.3;font-weight:600;margin:44px 0 10px}
-p{margin:0 0 14px}
-.src,figcaption,footer{color:var(--soft);font-size:15px}
-ul{margin:0;padding-left:1.2em}
-li{margin-bottom:10px}
-li::marker{color:var(--blue)}
-figure{margin:28px 0 0;padding:22px 0 16px;border-block:1px solid var(--line)}
-svg{display:block;width:100%;max-width:520px;margin:0 auto 12px;overflow:visible}
-svg text{font:16px Literata,Georgia,serif;fill:var(--ink);text-anchor:middle}
-svg .on{fill:var(--bg)}
-svg .m{fill:var(--blue)}
-svg .l{stroke:var(--soft);stroke-width:1.5;fill:none}
-figcaption{text-align:center}
-footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--line)}
+body{margin:0;padding:16px 10px;background:#7b94b5;color:#000;font:14px/1.5 Verdana,Geneva,Tahoma,sans-serif}
+#page{max-width:760px;margin:auto;background:#fff;border:2px solid #000}
+header{background:#003366;color:#fff;padding:14px 16px;border-bottom:4px solid #ff9900}
+h1{margin:0;font:bold 28px/1.2 "Times New Roman",Times,serif}
+header p{margin:4px 0 0;font-size:13px}
+#cols{display:grid;grid-template-columns:165px minmax(0,1fr)}
+nav{background:#dde4ee;border-right:1px solid #003366;padding:12px 10px}
+nav b{display:block;background:#003366;color:#fff;padding:3px 6px;font-size:13px}
+nav ul{list-style:none;margin:0;padding:6px;background:#fff;border:1px solid #003366}
+nav li{padding:4px 0}
+a{color:#0000cc}a:visited{color:#660099}a:hover{color:#cc0000}
+main{padding:14px 18px 20px}
+h2{margin:24px 0 8px;padding:3px 8px;background:#dde4ee;border:1px solid #003366;color:#003366;font-size:15px}
+h2:first-child{margin-top:0}
+p{margin:0 0 10px}
+main ul{list-style:square;margin:0;padding-left:22px}
+main li{margin-bottom:7px}
+figure{margin:18px auto 0;max-width:430px;padding:12px;background:#d4d0c8;border:2px outset #fff}
+svg{display:block;width:100%;background:#fff;border:2px inset #fff}
+svg text{font:14px Verdana,Geneva,sans-serif;text-anchor:middle}
+svg rect{fill:#ffcc66;stroke:#000}
+svg path{stroke:#000;fill:none}
+figcaption{margin-top:8px;font-size:13px;text-align:center}
+footer{padding:10px 16px;background:#dde4ee;border-top:1px solid #003366;font-size:13px;text-align:center}
+@media(max-width:560px){#cols{grid-template-columns:minmax(0,1fr)}nav{border-right:0;border-bottom:1px solid #003366}nav li{padding:8px 0}main{padding:14px 12px}}
 </style>
 </head>
 <body>
+<div id="page">
+<header>
+<h1>Notes on Queueing Theory</h1>
+<p>Reading notes</p>
+</header>
+<div id="cols">
+<nav aria-label="Contents">
+<b>Contents</b>
+<ul>
+<li><a href="#questions">The questions</a></li>
+<li><a href="#view">The author’s view</a></li>
+<li><a href="#why">Why I’m reading it</a></li>
+</ul>
+</nav>
 <main>
-<h1>Notes on queueing theory</h1>
-<p class="src">From reading <cite>Performance Modeling and Design of Computer Systems: Queueing Theory in Action</cite> by Mor Harchol-Balter</p>
+<h2>The book</h2>
+<p><cite>Performance Modeling and Design of Computer Systems: Queueing Theory in Action</cite> by Mor Harchol-Balter</p>
 
-<h2>The questions</h2>
+<h2 id="questions">The questions</h2>
 <p>We have a class of problems in computer science:</p>
 <ul>
 <li>Given a choice between a single machine with speed <i>s</i>, or <i>n</i> machines with speed <i>s</i>/<i>n</i>, what do we choose?</li>
@@ -44,29 +64,30 @@ footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--line)}
 </ul>
 
 <figure>
-<svg viewBox="0 0 400 190" role="img" aria-label="Left: jobs arrive at one large machine of speed s. Right: jobs are split between n small machines, each of speed s over n.">
-<path class="l" d="M0 85H45M38 79l7 6-7 6"/>
-<rect class="m" x="50" y="25" width="100" height="120" rx="4"/>
-<text class="on" x="100" y="91">speed s</text>
-<text x="100" y="180">One machine</text>
-<path class="l" d="M220 85H245M245 85L285 39M245 85L285 73M245 85L285 131"/>
-<rect class="m" x="290" y="25" width="100" height="28" rx="4"/>
-<rect class="m" x="290" y="59" width="100" height="28" rx="4"/>
-<rect class="m" x="290" y="117" width="100" height="28" rx="4"/>
-<text class="on" x="340" y="44">s/n</text><text class="on" x="340" y="78">s/n</text><text class="on" x="340" y="136">s/n</text>
-<text x="340" y="106">⋮</text>
-<text x="340" y="180">n machines</text>
+<svg viewBox="-10 0 420 200" role="img" aria-label="Left: jobs arrive at one large machine of speed s. Right: jobs are split between n small machines, each of speed s over n.">
+<path d="M5 85H45M38 79l7 6-7 6"/>
+<rect x="50" y="25" width="100" height="120"/>
+<text x="100" y="90">speed s</text>
+<text x="100" y="178">One machine</text>
+<path d="M220 85H245M245 85L285 39M245 85L285 73M245 85L285 131"/>
+<rect x="290" y="25" width="100" height="28"/>
+<rect x="290" y="59" width="100" height="28"/>
+<rect x="290" y="117" width="100" height="28"/>
+<text x="340" y="44">s/n</text><text x="340" y="78">s/n</text><text x="340" y="136">s/n</text>
+<text x="340" y="107">⋮</text>
+<text x="340" y="178">n machines</text>
 </svg>
 <figcaption>The first question: the total speed is the same either way.</figcaption>
 </figure>
 
-<h2>The author’s view</h2>
+<h2 id="view">The author’s view</h2>
 <p>The author believes that system design has many “magic constants” and a lot of vibes-based design. They propose using mathematical modeling.</p>
 
-<h2>Why I’m reading it</h2>
+<h2 id="why">Why I’m reading it</h2>
 <p>I aim to understand queueing theory and apply it to my draft length research.</p>
-
-<footer>Credit for all the knowledge gained from this book goes to Mor Harchol-Balter.</footer>
 </main>
+</div>
+<footer>Credit for all the knowledge gained from this book goes to Mor Harchol-Balter.<br>Last updated: December 2026</footer>
+</div>
 </body>
 </html>
