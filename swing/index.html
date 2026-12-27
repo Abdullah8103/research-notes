@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Swing project write-up</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;padding:16px 10px;background:#7b94b5;color:#000;font:14px/1.5 Verdana,Geneva,Tahoma,sans-serif}
+#page{max-width:760px;margin:auto;background:#fff;border:2px solid #000}
+header{background:#003366;color:#fff;padding:14px 16px;border-bottom:4px solid #ff9900}
+h1{margin:0;font:bold 28px/1.2 "Times New Roman",Times,serif}
+header p{margin:4px 0 0;font-size:13px}
+#cols{display:grid;grid-template-columns:165px minmax(0,1fr)}
+nav{background:#dde4ee;border-right:1px solid #003366;padding:12px 10px}
+nav b{display:block;background:#003366;color:#fff;padding:3px 6px;font-size:13px}
+nav ul{list-style:none;margin:0;padding:6px;background:#fff;border:1px solid #003366}
+nav li{padding:4px 0}
+nav .more{margin-top:12px}
+a{color:#0000cc}a:visited{color:#660099}a:hover{color:#cc0000}
+main{padding:14px 18px 20px}
+h2{margin:24px 0 8px;padding:3px 8px;background:#dde4ee;border:1px solid #003366;color:#003366;font-size:15px}
+h2:first-child{margin-top:0}
+p{margin:0 0 10px}
+main ul,main ol{margin:0 0 10px;padding-left:24px}
+main ul{list-style:square}
+main li{margin-bottom:6px}
+pre{margin:0 0 10px;padding:8px 10px;overflow-x:auto;background:#f4f4f4;border:2px inset #fff;font:13px/1.5 "Courier New",Courier,monospace}
+.box{margin:14px 0;padding:10px;background:#d4d0c8;border:2px outset #fff}
+.box p{margin:8px 0 0;font-size:13px}
+table{width:100%;border-collapse:collapse;background:#fff;font-size:13px}
+th,td{border:1px solid #808080;padding:4px 6px;text-align:right}
+th{background:#003366;color:#fff}
+th:first-child,td:first-child{text-align:left}
+.bars{background:#fff;border:2px inset #fff;padding:10px}
+.row{display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px;align-items:center;margin:5px 0;font-size:13px}
+.bar{background:#ffcc66;border:1px solid #000;padding:2px 6px;white-space:nowrap}
+footer{padding:10px 16px;background:#dde4ee;border-top:1px solid #003366;font-size:13px;text-align:center}
+@media(max-width:560px){#cols{grid-template-columns:minmax(0,1fr)}nav{border-right:0;border-bottom:1px solid #003366}nav li{padding:8px 0}main{padding:14px 12px}th,td{padding:4px}.row{grid-template-columns:78px minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div id="page">
+<header>
+<h1>Swing: Finding the Plays That Win Fights</h1>
+<p>Project write-up, progress so far</p>
+</header>
+<div id="cols">
+<nav aria-label="Site menu">
+<b>Contents</b>
+<ul>
+<li><a href="#idea">The idea</a></li>
+<li><a href="#model">The fight model</a></li>
+<li><a href="#reader">Reading the video</a></li>
+<li><a href="#rule">When a fight ends</a></li>
+<li><a href="#results">Results</a></li>
+<li><a href="#ults">Do ults matter?</a></li>
+<li><a href="#limits">Limits</a></li>
+<li><a href="#next">What’s next</a></li>
+</ul>
+<b class="more">My other pages</b>
+<ul>
+<li><a href="../index.html">Queueing theory notes</a></li>
+</ul>
+</nav>
+<main>
+<h2 id="idea">The idea</h2>
+<p>Swing is meant to watch an Overwatch broadcast, find the plays that swung a fight, and give an editor a ranked list of clips with a reason for each one. I’m building it for the Agents of Play hackathon in Doha.</p>
+<p>To do that, it needs to know each team’s chance of winning a fight at any moment. When a kill makes that chance jump, that’s a moment worth clipping. So far I have a simple model of a fight, a way to read who is alive from video, and data from ten pro matches to test the model on.</p>
+
+<h2 id="model">The fight model</h2>
+<p>I started with the simplest model I could. W(a, b) is the chance that a team with <i>a</i> players alive beats a team with <i>b</i> players alive. It assumes every living player is equally likely to get the next kill.</p>
+<pre>W(a, b) = a/(a+b) * W(a, b-1)
+        + b/(a+b) * W(a-1, b)
+W(a, 0) = 1
+W(0, b) = 0</pre>
+<p>The swing of a kill is how much W changes when it happens. Two results came out of this:</p>
+<ul>
+<li><b>From 3v2, the smaller team’s kill matters more.</b> A kill for the team of 3 adds 18 points to its chance. A kill for the team of 2 takes 28 points off it. The less expected kill has the bigger swing.</li>
+<li><b>Up to 5v5, the biggest single kill is in a 1v1.</b> It is worth 50 points, whoever gets it. I had guessed something dire like a 5v1, but that fight is already so one-sided that one kill moves the chance by less than a point.</li>
+</ul>
+
+<h2 id="reader">Reading the video</h2>
+<p>I tried logging fights by hand first and gave up quickly. The number of players alive is on screen during live play, so computer vision made more sense.</p>
+<p>The reader finds the ten player cards at the top of the screen and measures how bright the box behind each name is. That box turns black when a player dies. It matched a count by eye on all 80 random moments in the first test, and on 37 of 40 in a later check. The other 3 had a death or respawn logged about a second late.</p>
+
+<h2 id="rule">When a fight ends</h2>
+<p>A fight starts at the first kill. The winner is whoever holds or is pushing the objective at the end. The hard part is deciding when it ends.</p>
+<p>My first guess was 30 seconds without a death. That joined separate fights together, and one “fight” had 28 deaths. Dropping it to 20 seconds made the data fit my model much better, which bothered me. The timer should match something in the real game, and the model should change to fit the results.</p>
+<p>There is a case for 20 seconds that doesn’t use the model. Gaps between deaths get rare at around 20 seconds, then become common again from about 24, when the next fight starts. So I locked the rule at 20 and collected five new matches to test it fairly.</p>
+
+<h2 id="results">Results</h2>
+<p>Only the five new matches are a fair test, because I chose the 20-second rule after seeing the first five. On the new ones, the simple model holds up well. That is 246 fights and 1,308 deaths.</p>
+<div class="box">
+<table>
+<thead><tr><th>Alive</th><th>Model</th><th>First 5</th><th>New 5</th><th>Times (new)</th></tr></thead>
+<tbody>
+<tr><td>5v4</td><td>72%</td><td>68%</td><td>73%</td><td>281</td></tr>
+<tr><td>5v3</td><td>89%</td><td>90%</td><td>89%</td><td>179</td></tr>
+<tr><td>5v2</td><td>98%</td><td>98%</td><td>95%</td><td>131</td></tr>
+<tr><td>4v3</td><td>74%</td><td>76%</td><td>78%</td><td>115</td></tr>
+<tr><td>4v2</td><td>92%</td><td>94%</td><td>92%</td><td>75</td></tr>
+<tr><td>3v2</td><td>78%</td><td>79%</td><td>84%</td><td>31</td></tr>
+</tbody>
+</table>
+<p>How often the bigger team won the fight, by match set. “Times” is how often that state came up in the new matches.</p>
+</div>
+
+<p>I also scored it with a Brier score, which measures how far each prediction was from what happened. Lower is better, and guessing 50% every time scores 0.25. The model scores 0.153 on the new matches, counting each state once per fight.</p>
+
+<h2 id="ults">Do ults matter?</h2>
+<p>The model ignores ultimates, so that is the first thing I wanted to test. An ult only counts as ready at 100%, and only for living players. I looked at every 5v4 in the new matches that came right after a death, which is 267 of the 281, and split them by which team had more ults ready.</p>
+<div class="box">
+<div class="bars">
+<div class="row"><span>Ahead</span><div class="bar" style="width:77%">77% of 65</div></div>
+<div class="row"><span>Level</span><div class="bar" style="width:76%">76% of 160</div></div>
+<div class="row"><span>Behind</span><div class="bar" style="width:60%">60% of 42</div></div>
+</div>
+<p>How often the team with 5 won a 5v4, by whether it was ahead, level or behind on ready ults.</p>
+</div>
+<p>In a 5v4, being behind on ults seems to hurt, while being ahead adds almost nothing. The other states don’t back that up. In 5v3s, ults made no clear difference. In 4v3s it went the other way, where the bigger team won 9 of 15 when ahead on ults and 17 of 21 when behind. Those are small numbers, so I can’t say yet whether ults matter.</p>
+
+<h2 id="limits">Limits</h2>
+<ul>
+<li>The model only sees how many players are alive. It ignores ults, hero, skill, health, cooldowns, respawns and the objective.</li>
+<li>The fight winners were judged by Claude from the objective display. Nobody has checked them against the video.</li>
+<li>Five new matches is a small sample, and one of them, T1 vs ZETA DIVISION, supplies 118 of the 246 fights. A difference of a few points doesn’t mean much.</li>
+<li>Replays still count as live play in the reader. That has to be fixed before it can run on a full broadcast.</li>
+</ul>
+
+<h2 id="next">What’s next</h2>
+<ol>
+<li>Add the ult lead to the model and see if it beats 0.153. I’ll score every change this way and only keep the ones that help.</li>
+<li>Sort ults into tiers, because some win fights and some don’t.</li>
+<li>Test whether killing someone in the middle of their ult counts for more.</li>
+<li>Cut the clips and rank them by size of swing.</li>
+</ol>
+</main>
+</div>
+<footer>I wrote the fight model. Claude guided me through it, fixed my search for the biggest swing,<br>and built the video reader, the scoring function and the match data.<br>Last updated: December 2026</footer>
+</div>
+</body>
+</html>
